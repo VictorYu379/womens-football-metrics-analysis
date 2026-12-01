@@ -1,0 +1,364 @@
+{
+  "source_commit": "3e8d3090e519d4938c9dc79cd919cabb3de20172",
+  "policy": "Code and models preserved; CSV exports and minute-level metadata omitted; notebook outputs cleared.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "source_git_blob": "7e2bdc23e79c731203efff9263f84a2c89dd1f60",
+      "sha256": "d5a6bb08e06246bb9ea51fdf58d99b2e3e607c77d95999baed19b8ad707618a7"
+    },
+    {
+      "path": "README.md",
+      "source_git_blob": "2a945a512363eead48fa05ba3d28f91191f89e81",
+      "sha256": "ee368729c4163a4f72db3b6c68f8720aba5dd71e7dc7c0859722eae11cb1d388"
+    },
+    {
+      "path": "VAEP spearman.txt",
+      "source_git_blob": "704466069e6d4e11d49626190100779ac27e94e4",
+      "sha256": "fc4da79b55d8175694b8d8226ca139267d4e002a148198d3babd8c06229de792"
+    },
+    {
+      "path": "Who_Gets_the_Credit_Abstract_LaTeX_Style.pdf",
+      "source_git_blob": "47748950894b2c5ba5a3af2ac4377615e3eea82c",
+      "sha256": "7506b367988732c6e896278b07a6b6f4b6b1e6e2769db22bd5365b6b3193c1dc"
+    },
+    {
+      "path": "atomic_vaep/README.md",
+      "source_git_blob": "8c573c63f1af98565a07d6b5806c2c5e8ec6abcd",
+      "sha256": "95b54e273bff5073fcb99b4da4f672f4e9ea3cae9d92a815c92bee511ed8be15"
+    },
+    {
+      "path": "atomic_vaep/atomic_vaep_data.py",
+      "source_git_blob": "98921509f834157a6f394274c24cfc789514ca40",
+      "sha256": "e44cc594f3bf79d6cf91b08739dfd4b4b2d7732ef64d33c589ef58ed195a9577"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_model.py",
+      "source_git_blob": "b2a284c12e64a311f6ac9e65ba9d0273ad7f4911",
+      "sha256": "3aeb760892c0b8c20fe610e3ec9bed3fb38faf819b0e8a55ecf4994dbde460db"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results/atomic_vaep_training_results.json",
+      "source_git_blob": "992544a9a1195a2b277bb479ec1321d2bb38d096",
+      "sha256": "c4be8ac6419b955575b8ffbf78de6a4883d9ccb2cb81ad48a66daf88dffde4ce"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results/men_full_hist_gradient_boosting_atomic_vaep_models.joblib",
+      "source_git_blob": "6ea0997d1c189eeb2eefb2458606ffb733c2200a",
+      "sha256": "8d8aefcb3c6f759056772e7973532b26f9bb95765350743d99bd0aae2ef77159"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results/men_full_hist_gradient_boosting_concedes_atomic_vaep_model.joblib",
+      "source_git_blob": "87c82fe14b20f65f0b8cc7e0918f631ce83bba72",
+      "sha256": "b66762a9e021a6115b7033e1f8a1f3530a5cb5d422dc974961ca968a436ac4a7"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results/men_full_hist_gradient_boosting_scores_atomic_vaep_model.joblib",
+      "source_git_blob": "fa0f54803c646cc012bd123aafc4f4ba8daabb3e",
+      "sha256": "4306246dd8444786eb7acc287b320b9c90267ed7c080ad7e23a31101590e4315"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results/women_train_hist_gradient_boosting_atomic_vaep_models.joblib",
+      "source_git_blob": "a3882557ab1324432cf0ced108fcf4a4245aa7d1",
+      "sha256": "5c0a51af59137d61c4581080c0cae3ae3de60ce3524b56f9847df03aadfb988c"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results/women_train_hist_gradient_boosting_concedes_atomic_vaep_model.joblib",
+      "source_git_blob": "14581ab00e161cdb4e7dc44de20f1279b9178576",
+      "sha256": "bfd1122b60e75bd2768b9772e3a6e2b5e3176697b3c3328c01b437b0e6f62f53"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results/women_train_hist_gradient_boosting_scores_atomic_vaep_model.joblib",
+      "source_git_blob": "56a9d31d13deeb89c02507d482d09fdd5628bfe6",
+      "sha256": "dea9f10776dcc87df06833b002e53a5e2d67a5032ae9c9dfa86758fa0f8f4b34"
+    },
+    {
+      "path": "atomic_vaep/hist_gradient_boosting_tuning_results_round2/atomic_vaep_training_results.json",
+      "source_git_blob": "66703da2763d1cb1fd0789d40bb0a2833843fdb1",
+      "sha256": "f95b64faa9b5a9763cd6d3e0f3957dac86a0d0e55e039a7bc4907b54e569eb93"
+    },
+    {
+      "path": "atomic_vaep/model_contract.py",
+      "source_git_blob": "9c275889835bbb6a92edd984c8236fb103cce4a8",
+      "sha256": "071a1b321bebe53912b2246aa0de085eaaad8cab39a3423d19c7e345b797aa27"
+    },
+    {
+      "path": "atomic_vaep/train_atomic_vaep_probability_models.py",
+      "source_git_blob": "9995922afbb46845d18ea61f92f7608150c22bca",
+      "sha256": "c81d0a887fa497e8a4e91ee06707e4598810f7569ca8186ae5906eec91c2cc09"
+    },
+    {
+      "path": "enriched_atomic_vaep_features_competition_events.ipynb",
+      "source_git_blob": "aeb8339e9b5cdc862a6718d6301ba46ecf7c5da3",
+      "cell_sources_sha256": "ae995c6aed8aac3c19f5108036de15f9c10c379f1fdf75fdd81635a25c5570be",
+      "outputs_cleared": true,
+      "sha256": "66e55e78e371162a57c98252663b161dde3b593edc29bc76acb0bab04433985c"
+    },
+    {
+      "path": "enriched_vaep_features_competition_events.ipynb",
+      "source_git_blob": "2a0d75762bbdcf5c92f72eedfbc493f22b448734",
+      "cell_sources_sha256": "6c942b1ed2987e50e07f0920b38b335f5ed8c3697a9b7b6e4bfb6287fab3093f",
+      "outputs_cleared": true,
+      "sha256": "81e90b7f248c882d67fd3543049c7f211319d92b4d833e30106db2671dc18363"
+    },
+    {
+      "path": "enriched_xa_features_competition_events.ipynb",
+      "source_git_blob": "11beb648398071b114606bb054111773cd7059de",
+      "cell_sources_sha256": "a853e86f8625d29fd26e7e44de59a60cafbb66f5b3970a015013f708a1ceef5a",
+      "outputs_cleared": true,
+      "sha256": "6cc2373f0a9e6ba0b8cf6940886a33d99465a3665b663d3bc9ed75a0f8e93131"
+    },
+    {
+      "path": "enriched_xg_features_competition_events.ipynb",
+      "source_git_blob": "90651a78563de6523efcd7ec7a07f3bc1d9bea2d",
+      "cell_sources_sha256": "89493f8036ebe8875b5480342c1461e74d08445b384e7caf8fc14003a1857c74",
+      "outputs_cleared": true,
+      "sha256": "7f33e6d4235ac67a3bcdf3cdac52bf1ec50d3677886fe5113aff28801241218c"
+    },
+    {
+      "path": "enriched_xt_features_competition_events.ipynb",
+      "source_git_blob": "892d656ab8cf632339bc50c97a3051947e7a66e6",
+      "cell_sources_sha256": "ab7307aaf1b12229fb2d4295b2bd5705c54055d5972299601adda5ce540c7a36",
+      "outputs_cleared": true,
+      "sha256": "6c7ad1d6b02f1e4b8a1929135dc14d55111cb04f715236c0d8072d8148a5dc8c"
+    },
+    {
+      "path": "git",
+      "source_git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "minutes/README.md",
+      "source_git_blob": "ddf85cd1ca16ce440e3d122cd3869f91120a14cd",
+      "sha256": "94418e0dbd5cb0baea3916f7c9a1b37f7be4e024134c74076c52af46b1bb98a3"
+    },
+    {
+      "path": "minutes/player_minutes.py",
+      "source_git_blob": "002da9936d94214556ff2062fa503ab61012d9a5",
+      "sha256": "9c46418c41c0c467f474ff2f8fb6fe5177059c402f452ffc1bd260c145fb9cac"
+    },
+    {
+      "path": "minutes/test_player_minutes.py",
+      "source_git_blob": "f2fe4999ffdd7bf10b92dfc5658f45519f830293",
+      "sha256": "3af23ca22c4ad9de8f3d7378d5583fcc5e0a806b537de72d474d1a7b1b45c8e6"
+    },
+    {
+      "path": "requirement.txt",
+      "source_git_blob": "d890e950c0e590db06123778893450559911f532",
+      "sha256": "f9e47f20218d74a13491eb82b0f47f1d927e44dd82374225c689a96e80eed8a9"
+    },
+    {
+      "path": "vaep/README.md",
+      "source_git_blob": "81428f1682e5634298e13ed75deaf689220c2e73",
+      "sha256": "2dd44897ac5893e3d8e489852c099bd55d11e7a60bef064461a38ac30415bd63"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_model.py",
+      "source_git_blob": "4bc25e9ef8b57ec8361dae9faf369030224be7ed",
+      "sha256": "3ad245d410f4940a78e17b107b81017fd1f2d2230c4f3022f08ff39b9f68f043"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_tuning_results/men_full_hist_gradient_boosting_concedes_vaep_model.joblib",
+      "source_git_blob": "ab9705e82db47353e5511981549a0cae5a07f2e4",
+      "sha256": "05399d50c84067469f6df00ef777751fb2afbf0027ab1fd2ccebe2ea29a49444"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_tuning_results/men_full_hist_gradient_boosting_scores_vaep_model.joblib",
+      "source_git_blob": "2cfe0ca5c74acdbb5dc6ae8f7663d6992b81c188",
+      "sha256": "05664f1579c264ca704d836ccc5aa98e51eb178601958e658c05489354d1a72a"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_tuning_results/men_full_hist_gradient_boosting_vaep_models.joblib",
+      "source_git_blob": "ceab6b84b7976405d532420f1d980d0618af76e0",
+      "sha256": "c46357fd389691f3b0d05c0d78c12657d497e071658b3b39d4f02774651df759"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_tuning_results/vaep_training_results.json",
+      "source_git_blob": "7a101430781c566a0daf758aa43c3638f97681ba",
+      "sha256": "c3a5a05c847c13f009d97bfd69ead287c231f8df3c8225822ab00e3320a0e486"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_tuning_results/women_train_hist_gradient_boosting_concedes_vaep_model.joblib",
+      "source_git_blob": "9eae194e6628faa48b31962810ddc2afd626e8f4",
+      "sha256": "939bc3b0eb5e3ae1558eef3e83205ee964c534788d6dd95d809562e7c1e55384"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_tuning_results/women_train_hist_gradient_boosting_scores_vaep_model.joblib",
+      "source_git_blob": "3828ffe628b418e43868ddb1a2fa26b220df7674",
+      "sha256": "fd3d7189ae62fb95366c74c6c035065f2320430ee02dcd5d9bdbe7fd7ebb88bb"
+    },
+    {
+      "path": "vaep/hist_gradient_boosting_tuning_results/women_train_hist_gradient_boosting_vaep_models.joblib",
+      "source_git_blob": "f7a352c9ecdcf9da6e199ecc99f9744f7c008bfd",
+      "sha256": "2e51640d7c0cacb564433ce7825ff23b9f707109f5f597df53fd34d4277fa4be"
+    },
+    {
+      "path": "vaep/model_contract.py",
+      "source_git_blob": "35965828e19a0df90e21ad834b02d324f3c42380",
+      "sha256": "d9648cd2318993d1a1db29e139c0ddafb487e59f5b2e18e2855874d856d51ea0"
+    },
+    {
+      "path": "vaep/train_vaep_probability_models.py",
+      "source_git_blob": "5ee28732c1fcbc023515a5d4c1ba99ee1309d634",
+      "sha256": "41c1842a8a6eb018af32f09f2683484dee2698cce88e31ec94d5c8c0ec7b9742"
+    },
+    {
+      "path": "vaep/vaep_data.py",
+      "source_git_blob": "87fb2cd4be504864a5a745a7eee4f65255f5304f",
+      "sha256": "3bce37080ba601416d244b2b5965ff53ccdbea4bbb049e1142b588f5b6312c2e"
+    },
+    {
+      "path": "xa/README.md",
+      "source_git_blob": "c0359f9eaa5572cd7f9f5c5beaac5a170789d4b7",
+      "sha256": "9ac66e064d0aa85b4e12ae5d8b56f24daefc22777b6cc155b18cb3911ca4ce9c"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_all_models_cv5/men_logistic_xa_model.joblib",
+      "source_git_blob": "a1aabe93e17446c9c8d7b54f13c1dd5f674a2130",
+      "sha256": "a43a21e4eee15734b619496d23055da32f4b7f48e4509f8809c829e3df785f46"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_all_models_cv5/men_xgboost_xa_model.joblib",
+      "source_git_blob": "181d59bf7eda38588b1c671303a3d53b5e7e3c37",
+      "sha256": "6150a056ac0cf2eac1ff34fa6f31371d523b350ccf3410203d262367987ddadf"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_all_models_cv5/model_comparison_summary.md",
+      "source_git_blob": "6929c9d99773ba3ed481baa596373a452df9d8db",
+      "sha256": "af700487ec194e5846b93fb3914e7f77c32c98972a5d18800e68b11873501b3c"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_all_models_cv5/women_logistic_xa_model.joblib",
+      "source_git_blob": "083a31edbd5fdcc37776285f2e8efa884b9ecbc2",
+      "sha256": "1fa39f11e9c864163f3e200020fcda617dce50a3ff236e804b87d2a1cbe76bd8"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_all_models_cv5/women_xgboost_xa_model.joblib",
+      "source_git_blob": "d13cff205baca57f910ce3d70daa37e5b50f041a",
+      "sha256": "c4bd51ec52f6c40b2e6950e13e0d57f44d11d9813d99c236173dd48a7f2506d1"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_all_models_cv5/xa_original_training_results.json",
+      "source_git_blob": "8d0f8ab7f67a64ec2b4ed2ccd67fee7c6b3d54ac",
+      "sha256": "5254584695ace22100ad3e3a93f7a1f416194a4a4b2de9bb856083710658bb04"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_original_models/men_xa_model.joblib",
+      "source_git_blob": "94c7bc53ee1d54dac90fc41f7d3b54d4eba92be5",
+      "sha256": "f952c9a6781fc0b46b08cc8050c7071998e23437f1280d06a7774f0d288974ee"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_original_models/women_xa_model.joblib",
+      "source_git_blob": "a5282ec5a7a73ded9b48b76fee49a6cb55ac20aa",
+      "sha256": "12328e5f0a17aa89ee73737c5af6eac696f73ae7a5d6c96326a51c53cf544746"
+    },
+    {
+      "path": "xa/_archive_pre_rewrite/xa_original_models/xa_original_training_results.json",
+      "source_git_blob": "e250c0ccc2616107edc1f0add828595ad697b08b",
+      "sha256": "f7f219d6620e94f72ac3925f7021f7060b2d5a0b409241932892dbd19fa89497"
+    },
+    {
+      "path": "xa/logistic_model.py",
+      "source_git_blob": "80053b060fd4929011c5eec472dc78aa6d0a9643",
+      "sha256": "5871c26ef7317120d7b5b6e5a7999aa747a0689c02e0d15285c9a170d12d7516"
+    },
+    {
+      "path": "xa/model_contract.py",
+      "source_git_blob": "d40b3066b03f3be450a818f6095dcc5fd69e2d5c",
+      "sha256": "e302b4b6c4b9cbcd544517c6da9b7aee18f54fa1468851a806a2ada96556ccc5"
+    },
+    {
+      "path": "xa/test_model_contract.py",
+      "source_git_blob": "3045eccbd2d8c06fb63c8a0143367bd9fc6241a8",
+      "sha256": "4418379ce7a4f6d12bedfb44476be646c4f5ab16b3b52cfeaf09203014b6eff0"
+    },
+    {
+      "path": "xa/test_training_helpers.py",
+      "source_git_blob": "3314f4d2f69e946c56e235165b9140d1aa25d17c",
+      "sha256": "b2dd7a34a74929f0e997e26d505680423df9d95831e4a9bbc7530af81114f15d"
+    },
+    {
+      "path": "xa/test_xa_data.py",
+      "source_git_blob": "af4860569adf224976ccea8a78d7e6a2f775289a",
+      "sha256": "a56cc4757429352725b732fb5d98eb0e916d817865f069273ca67de2becbe26b"
+    },
+    {
+      "path": "xa/train_original_xa_models.py",
+      "source_git_blob": "3a0faf199e859d267da0f6c3aa8f118377585cb8",
+      "sha256": "f960acb4b823c922a14296fec70ac654766e1d793c8ffc39824095e1e48bcd30"
+    },
+    {
+      "path": "xa/xa/xa_all_models/men_xgboost_xa_model.joblib",
+      "source_git_blob": "d6df329a28396f7e9fd8bb39c4be766a74d29fb3",
+      "sha256": "1fbd05af7c20b11740d5e374ee19297d30b32fbf7f69b9c8a1aa24433012589f"
+    },
+    {
+      "path": "xa/xa/xa_all_models/women_xgboost_xa_model.joblib",
+      "source_git_blob": "b9b59a2e051cc6cc25efc6bc0c3ba202bb1de6e5",
+      "sha256": "762dbd8bd9639ff96ea676a20cd00c3a19cb772e6a6ac59878ae0a667dbbe12d"
+    },
+    {
+      "path": "xa/xa/xa_all_models/xa_original_training_results.json",
+      "source_git_blob": "08ebbe5cf926d46004bc12b1c38dbdf6d26e440e",
+      "sha256": "c98fb31fa9fb9da56250d0ceb6df8070a807af14594865fce113866e0c018743"
+    },
+    {
+      "path": "xa/xa_data.py",
+      "source_git_blob": "235e228e5f8d8f42f532615273db608b4614e1f0",
+      "sha256": "ff36870111f9bfc755f9c84dcf10f036d3c7ba122b5f043217b1a9a85b700d67"
+    },
+    {
+      "path": "xa/xgboost_model.py",
+      "source_git_blob": "cbcdae482a791b0b8268f13ca9c37c91e4151b10",
+      "sha256": "40bc114a1ee51331adb29923bb780fb66adab51c32defdc3257b4d07d28a3231"
+    },
+    {
+      "path": "xg/README.md",
+      "source_git_blob": "b5142697e5831e2ec5edfd1515490e9acc84877f",
+      "sha256": "bd62a60c4bc4bbe39329fd2239de20058a0092d86dc324d1c2f9dc8a4bef80ac"
+    },
+    {
+      "path": "xg/model_contract.py",
+      "source_git_blob": "8f644eb30324a82d543296c5dd2de00dfb9e0d25",
+      "sha256": "e8d0309446cca8b7ffd4f6466592d758fae97d82bfb985905a72c53e52269c86"
+    },
+    {
+      "path": "xg/train_xgboost_xg_models.py",
+      "source_git_blob": "ae1dd6af828b0ff8173a4a7dbc12f32dad00c2ed",
+      "sha256": "07a52b1e95d0258744f21280e103dbe1d177787d2342530acdc08a5b90c9bcb2"
+    },
+    {
+      "path": "xg/xg_data.py",
+      "source_git_blob": "21f128c103a06038d35a3d69a6c7bd37ca0a2a27",
+      "sha256": "1477b84594ea4977bc1ccba5cc66fb6268f5d0916885724b299ae0d764cca838"
+    },
+    {
+      "path": "xg/xgboost_model.py",
+      "source_git_blob": "7aa7bdd6bee0ce86acc57fee5f2f46f5ecb1841d",
+      "sha256": "952c00a1add907c78ba8eb8badf00c0ee6b82738b8946b787100639d20c83acc"
+    },
+    {
+      "path": "xg/xgboost_tuning_results/xgboost_xg_tuning_results.json",
+      "source_git_blob": "360c50e54343f47cfa6a8f3b3bb91ac67d22b109",
+      "sha256": "21d1e21c3a8866f94d6b9f37f49deecdf3bf64fb2e30c0120b57af5cf6ce716d"
+    }
+  ],
+  "omitted_files": [
+    "minutes/women_test_minutes_metadata.json",
+    "minutes/women_test_player_match_minutes.csv",
+    "minutes/women_test_player_minutes.csv",
+    "minutes/xa_women_test_minutes_metadata.json",
+    "minutes/xa_women_test_player_match_minutes.csv",
+    "minutes/xa_women_test_player_minutes.csv",
+    "vaep/hist_gradient_boosting_tuning_results/progress_log.csv",
+    "vaep/hist_gradient_boosting_tuning_results/validation_candidate_metrics.csv",
+    "vaep/hist_gradient_boosting_tuning_results/women_final_test_vaep_predictions.csv",
+    "xa/_archive_pre_rewrite/xa_all_models_cv5/validation_candidate_metrics.csv",
+    "xa/_archive_pre_rewrite/xa_all_models_cv5/women_final_test_xa_predictions.csv",
+    "xa/_archive_pre_rewrite/xa_original_models/validation_candidate_metrics.csv",
+    "xa/_archive_pre_rewrite/xa_original_models/women_final_test_xa_predictions.csv",
+    "xa/xa/xa_all_models/validation_candidate_metrics.csv",
+    "xa/xa/xa_all_models/women_final_test_xa_predictions.csv",
+    "xg/xgboost_tuning_results/validation_candidate_metrics.csv"
+  ]
+}

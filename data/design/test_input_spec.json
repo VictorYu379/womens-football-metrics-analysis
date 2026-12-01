@@ -1,0 +1,22 @@
+{
+  "action_columns": [
+    "game_id",
+    "original_event_id",
+    "action_id",
+    "period_id",
+    "time_seconds",
+    "team_id",
+    "player_id",
+    "x",
+    "y",
+    "dx",
+    "dy",
+    "type_id",
+    "bodypart_id",
+    "type_name",
+    "bodypart_name",
+    "scores",
+    "concedes"
+  ],
+  "test_actions": 669582
+}

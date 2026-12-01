@@ -1,131 +1,122 @@
-# Who Gets the Credit?
+# Transferring Player Valuation from Men's to Data-Limited Women's Football with Lightweight Adapters
 
-**Cross-Gender Model Transfer and Player Valuation in Women's Soccer**
+Notebook-based reproduction of the women's Atomic-VAEP experiments with lightweight adapters.
 
-Research code accompanying the [paper abstract](Who_Gets_the_Credit_Abstract_LaTeX_Style.pdf). The study asks whether models trained on men's soccer assign credit to women players in the same way as models trained on women's data. It moves beyond event-level predictive accuracy to examine **player-ranking stability**, with particular attention to defenders, hybrid-role players, and non-shooting actions.
+The repository root contains the current study. The earlier abstract-stage code and models from commit `3e8d309` are preserved separately in [`abstract/`](abstract/ARCHIVE.md); that archive is not used by the current workflow.
 
-## 1. Overview
+This is a self-contained code and model repository. It does **not** distribute StatsBomb event records, prepared data, features, player-minute tables or prediction arrays. Notebook 01 downloads the required data directly from the official source and prepares it locally. Notebook 03 evaluates the supplied models; the remaining notebooks regenerate the reported analyses, figures and tables.
 
-**Background.** Player valuation models inform scouting and recruitment, but similar event-level predictive accuracy does not guarantee consistent player rankings across training populations.
+## Reproduction scope
 
-**Research question.** Do models trained on men's and women's soccer data assign similar values and rankings to the same women players? We compare xG, xA, xT, VAEP, and Atomic-VAEP.
+- **Supplied models:** 1,388 checkpoint files, representing 694 scoring/conceding pairs: the three men's base models, all 31 women-only fits, and the adapter and continued-training runs. Every reported W-50 through W-540 result is evaluated from supplied checkpoints.
+- **Women's training protocol:** W-50 through W-500 each use seeds 17, 29 and 43; W-540 is fitted once. All W models use the same 10% whole-match early-stopping split as continued training, with no test matches used for fitting or stopping. The available-match budget includes the validation matches: W-50 uses 45 fitting matches and five validation matches. No refit on the validation matches follows early stopping. `experiments/women_training_manifest.json` records every allocation, stopping round and checkpoint hash.
+- **Adapter validation:** Action-context selects its regularization strength on a 20% whole-match validation subset, then refits on all selected matches. Intercept, Logistic and Beta fit all selected matches without an internal validation split.
+- **Reference results:** `data/archive/` contains two small aggregate-loss tables used only as regression checks. It contains no event-level observations, features or predictions.
+- **No parent project is required.** All paths are relative to this repository. Optional refitting writes to separate directories and never overwrites the supplied checkpoints.
 
-**Main findings.** The abstract reports strong ranking agreement for xG, xA, xT, and VAEP (Spearman 0.954–0.977), but lower agreement for Atomic-VAEP (0.652), especially among defenders. Interceptions and receptions account for much of this instability, suggesting caution when transferring models to evaluate defensive and transitional contributions.
+## Setup
 
-## 2. Guide for reviewers
+Use Python **3.13** (recorded experiment version: 3.13.3), Git and Git LFS. The supplied estimators require **scikit-learn 1.9.0**; the inference code rejects other versions. Only load serialized models from sources you trust.
 
-**To inspect the results, open the notebooks below. No training or data download is needed to read their saved outputs.** Independently reproducing the results requires running the documented workflow.
-
-| Workflow | Notebook | Results to inspect |
-| --- | --- | --- |
-| xA | [xA experiment](enriched_xa_features_competition_events.en.ipynb) | Sections 6–12: player rankings, Spearman correlation, pass profiles, endpoint grids, and position buckets |
-| xG | [xG experiment](enriched_xg_features_competition_events.en.ipynb) | Sections 5–7 and 9–12: player rankings, StatsBomb xG reference, full/downsampled comparison, spatial and positional diagnostics |
-| xT | [xT experiment](enriched_xt_features_competition_events.en.ipynb) | Sections 11–15: learned threat maps, player rankings, Spearman correlation, and visual comparisons |
-| VAEP | [VAEP experiment](enriched_vaep_features_competition_events.en.ipynb) | Sections 7–11: action values, player rankings, position buckets, and action-type distributions |
-| Atomic-VAEP | [Atomic-VAEP experiment](enriched_atomic_vaep_features_competition_events.en.ipynb) | Sections 7–12: atomic action values, player rankings, position/action-type distributions, and event spatial maps |
-
-The two figures in the supplied abstract correspond to the following Atomic-VAEP analysis sections in this experiment baseline:
-
-| Abstract figure | Corresponding notebook analysis |
-| --- | --- |
-| Figure 1: action-type differences in Atomic-VAEP values | [Atomic-VAEP](enriched_atomic_vaep_features_competition_events.en.ipynb), Section 11: action-type delta distributions |
-| Figure 2: position-specific Atomic-VAEP ranking shifts | [Atomic-VAEP](enriched_atomic_vaep_features_competition_events.en.ipynb), Sections 10 and 10.1: position summaries and within-position rank movement |
-
-## 3. Repository layout
-
-```text
-README.md                         Project overview and reviewer guide
-Who_Gets_the_Credit_Abstract_LaTeX_Style.pdf   Supplied abstract and figures
-*.en.ipynb                        Experiment notebooks
-xa/                               xA data preparation, models, and tuning
-xg/                               xG data preparation, models, and tuning
-vaep/                             VAEP data preparation and probability models
-requirement.txt                   Runtime dependencies
-```
-
-The notebooks remain in the project root so their relative paths continue to work. Atomic-VAEP preparation and model fitting are implemented directly in its notebook.
-
-## 4. Set up an environment for reproduction
-
-**Experiment baseline:** `824d701`.
-
-Run all commands from the **project root**. A working Python 3 installation is required; the local `.venv` is not distributed with the repository.
-
-Create a virtual environment:
-
-```shell
+```sh
+git lfs install
+git clone https://github.com/VictorYu379/womens-football-metrics-analysis.git
+cd womens-football-metrics-analysis
+git lfs pull
 python -m venv .venv
 ```
 
-Install dependencies with that environment's interpreter.
-
-**Windows PowerShell:**
+Activate the environment:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirement.txt
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
-
-```shell
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirement.txt
+```sh
+# macOS / Linux
+source .venv/bin/activate
 ```
 
-In the remaining commands, `python` means the virtual-environment interpreter. Activate the environment, or replace `python` with `.\.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS/Linux. In JupyterLab, select the corresponding environment as the notebook kernel.
+Install the recorded environment and start JupyterLab:
 
-`requirement.txt` specifies lower bounds, not a fully pinned environment. For a reproduction run, record the Python version and installed package versions rather than assuming every dependency combination is identical to the environment that produced the saved outputs.
-
-## 5. Data source and preparation
-
-We use StatsBomb Open Data: 771 women's matches from 2023/24 and 1,517 men's matches from 2015/16, as described in the abstract.
-
-Before modeling:
-
-1. **Load events:** `xa/xa_data.py` and `xg/xg_data.py` load completed-pass and shot data, using local caches or fetching missing data from StatsBomb.
-2. **Build action representations:** the xT notebook and `vaep/vaep_data.py` prepare left-to-right SPADL actions. Atomic-VAEP converts cached SPADL actions into Atomic-SPADL.
-3. **Prepare inputs:** construct metric-specific features and labels, reserve women's test matches at game level, and downsample men's training data where applicable.
-
-Data and intermediate tables are cached in `data/` and `vaep_data/`. On a cold-cache run, run standard VAEP before Atomic-VAEP to create the SPADL and player-position caches it requires.
-
-## 6. Execute the experiments
-
-Before running xA, follow the [xA training guide](xa/README.md) and use `--output-dir xa/xa_all_models` if its tuning results are missing. xG and VAEP tuning results are included; see the [xG](xg/README.md) and [VAEP](vaep/README.md) guides for details.
-
-Start JupyterLab from the project root:
-
-```shell
+```sh
+python -m pip install --no-deps -r environment-lock.txt
+python -m ipykernel install --user --name atomic-vaep --display-name "Atomic-VAEP"
 python -m jupyter lab
 ```
 
-Use a **fresh kernel for each notebook**, and run its cells from top to bottom. This also avoids mixing same-named helper modules from different model directories in a shared kernel.
+Select the **Atomic-VAEP** kernel. The `--no-deps` option is intentional: the recorded environment uses the older socceraction 1.4.2 implementation with compatibility handling in `src/atomic_vaep_data.py`; unconstrained dependency resolution can replace the packages used by the experiment. The Windows-only dependency is marked in the lock file. Validation is on Windows; the macOS/Linux activation commands are provided, but those platforms have not been tested here.
 
-Recommended order:
+## Run the notebooks
 
-1. xA: `enriched_xa_features_competition_events.en.ipynb`
-2. xG: `enriched_xg_features_competition_events.en.ipynb`
-3. xT: `enriched_xt_features_competition_events.en.ipynb`
-4. VAEP: `enriched_vaep_features_competition_events.en.ipynb`
-5. Atomic-VAEP: `enriched_atomic_vaep_features_competition_events.en.ipynb`
+Open notebooks from the repository root or `notebooks/`, and run them in order:
 
-Expected outputs include split and training summaries, player-level statistics, and the tables and plots listed in the reviewer guide. Tuning scripts save their artifacts separately.
+| Notebook | Purpose |
+|---|---|
+| 00 | Study map, supplied checkpoints and reproduction limits |
+| 01 | Download official data; build atomic sequences, features, labels and minutes |
+| 02 | Inspect model settings and adapters; optional training is disabled by default |
+| 03 | Evaluate all supplied checkpoints; reconstruct loss comparisons and learning curves |
+| 04 | Analyze probability adjustments |
+| 05 | Calculate player values, rank agreement and action-type replacements |
+| 06 | Analyze shortlists and player-match examples |
+| 07 | Check uncertainty and exploratory equivalent training budgets |
+| 08 | Regenerate figures/tables and verify numerical results and model hashes |
 
-Cold-cache preparation and full hyperparameter searches can be expensive; runtime and memory requirements depend on the environment.
+The notebooks include saved aggregate results and figures, but no raw-event, feature-row or exposure-row previews. Running them regenerates results rather than relying on saved cell outputs. Fitting is never triggered unless `RUN_TRAINING` is deliberately enabled in notebook 02.
 
-## 7. Methodological notes for review
+### Data download and local storage
 
-- **Within-workflow comparisons:** models are evaluated on the same women's test events within each main notebook. Different metrics use different event populations and player filters; the five notebooks should not be assumed to have identical player cohorts or test-match sets.
-- **Splits:** the xA, xG, and VAEP data modules reserve women's test matches before tuning/training. Their configured seed is `42`; xA uses a `0.20` women's test share, while xG and VAEP use `0.30`. xT and Atomic-VAEP define their splits in their own notebooks; Atomic-VAEP also uses seed `42` and a `0.30` test share. Consult the actual split summaries when checking comparability.
-- **Training-data size:** xA, xG, VAEP, and Atomic-VAEP include a downsampled-men vs. women comparison. xG additionally fits a full-men model. The xT notebook trains on its men's action pool without the same row-level size-matching step.
-- **Hyperparameters:** Within each experiment, models trained on men's and women's data use the same hyperparameter configuration. Refer to the experiment code for the specific settings.
-- **Sequence integrity:** standard VAEP prepares features/labels from complete match sequences before downsampling. Atomic-VAEP computes features/labels on each selected game's complete sequence, then retains sampled rows during per-game preparation. Both use a feature-window size of 3 actions and a label horizon of 10, in their respective standard or atomic action representations.
+Review the [official StatsBomb data terms](https://github.com/statsbomb/open-data) before executing notebook 01. Its `DOWNLOAD_DATA = True` setting authorizes downloading the pinned official revision `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. The downloaded README and license are saved under `data/raw/open-data/`.
 
-For a new reproduction, retain the repository revision, environment details, data/cache provenance, tuning JSON files, and executed notebooks. Viewing saved outputs and independently reproducing them are distinct review activities.
+Checkpoint-based reproduction needs the 771 women's matches only: 540 development matches and 231 test matches. It constructs 256 features and 669,582 test actions. The complete women's sequences are required for the development-set baseline and descriptive player positions. Men's data are downloaded only for optional refitting.
 
-## 8. Interpretation and limitations
+Allow **at least 20 GB of free disk space** for data preparation and generated predictions, beyond the Python environment. The 694 prediction pairs alone occupy about 6.9 GiB locally. First-time download, preparation and inference can take tens of minutes or longer, depending on the network and CPU. Later runs reuse completed inputs and prediction caches; checkpoint and input hashes control prediction-cache reuse. Full optional training requires substantially more time, storage and memory.
 
-- Spearman correlation measures agreement between model-derived player rankings, not ground-truth player ability, and is distinct from event-level predictive performance.
-- Data come from one provider, and the men's and women's samples differ in season and competition coverage, so observed transfer differences should not be interpreted as isolating gender alone.
-- Position-only xT agreement does not establish the absence of other tactical or contextual differences.
-- The abstract identifies synchronized men's and women's data from the same season as an important next step.
+All downloaded and generated files are excluded by the repository's publication allowlist. Do not force-add them to Git.
+
+Inference reuses each freshly evaluated source model for its adapters and continued-training models. For continuation, it verifies the source-tree prefix and evaluates the appended trees; this is equivalent to evaluating the complete estimator up to floating-point rounding. Model, input and inference-code hashes control cache reuse.
+
+## Command-line equivalent
+
+After reviewing the data terms, the following runs the same preparation, checkpoint inference and analyses, including the exploratory appendix calculation:
+
+```sh
+python scripts/reproduce_all.py --download --equivalent-budget
+python scripts/verify.py --full-hashes
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Tests of reported results require the preceding analyses. To execute and save all nine notebooks noninteractively, use `python scripts/execute_notebooks.py` from the activated environment. It uses that environment's Python and allows up to four hours per cell.
+
+Individual stages are also available:
+
+```sh
+python scripts/fetch_data.py --download
+python scripts/prepare_data.py
+python scripts/predict.py --all-runs
+```
+
+Optional refitting is separate from the supplied-model reproduction route:
+
+```sh
+python scripts/train.py women --budget 50 --seed 17 --allow-training
+python scripts/train_women.py --allow-training
+```
+
+The first command trains one W pair; the second trains the complete 31-pair W curve and retains every checkpoint under `experiments/retrained/women_match/b050_s17/`, etc. Both need only the women's inputs prepared by notebook 01. All optional training routes verify saved protocols and artifact hashes before resuming; incomplete or incompatible caches are rejected. To fit men's sources as well, first run `python scripts/prepare_data.py --download --include-men`; `scripts/train_all.py --allow-training` then schedules the complete design. Optional new fits never overwrite the supplied checkpoints or silently replace the paper's results.
+
+## Minimal published layout
+
+| Path | Published content |
+|---|---|
+| `notebooks/` | Nine executable analyses with saved aggregate outputs |
+| `src/`, `scripts/`, `tests/` | Preparation, inference, analysis, optional training and checks |
+| `data/design/` | Feature order, fixed development/test match split and nested training samples |
+| `data/archive/` | Two small reference-loss tables; no event-level data |
+| `experiments/` | Trained checkpoints (Git LFS) and SHA-256 model manifest |
+| `paper/` | Final main-paper and supplement PDFs |
+| `abstract/` | Historical code, models and abstract from `3e8d309`, with data exports and notebook outputs excluded |
+
+`evidence/`, raw/prepared/test data, all prediction arrays, training caches, logs, temporary files, manuscript-build machinery and development reports are **not published**. Here, `evidence/` simply means locally generated analysis outputs, such as metric summaries and bootstrap results. It is not an additional input dataset.

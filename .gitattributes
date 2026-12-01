@@ -1,0 +1,5 @@
+*.joblib filter=lfs diff=lfs merge=lfs -text
+*.py text eol=lf
+*.pdf binary
+*.npz binary
+abstract/** -text
