@@ -10,6 +10,57 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from study_paths import ROOT, DATA, EVIDENCE, EXPERIMENTS, read_json, write_json, digest
 from reproduce import load_test
 
+def verify_v6_comparisons(evidence=EVIDENCE):
+    required=("centreback_shortlist_all.csv","centreback_shortlist_display.csv","player_pair_comparison.csv",
+              "event_comparison.csv","event_locations.csv")
+    for filename in required:
+        if not (evidence/filename).is_file():
+            raise FileNotFoundError(f"Run notebook 06 to regenerate the v6 comparisons: missing {filename}")
+    players=pd.read_csv(evidence/required[0])
+    displayed=pd.read_csv(evidence/required[1])
+    assert len(players)==211 and players.player_id.is_unique
+    assert len(displayed)==18 and displayed.player_id.is_unique
+    for model in ("D","C_adapter"):
+        np.testing.assert_allclose(players[f"{model}_rank"],players[f"{model}_per90"].rank(ascending=False,method="min"))
+        np.testing.assert_allclose(players[f"{model}_per90"],90*players[f"{model}_total"]/players.test_minutes,atol=1e-12)
+        assert players[f"{model}_top15_share"].between(0,1).all()
+        assert players[f"{model}_valid_draws"].between(1,2000).all()
+    main=players.sort_values(["C_adapter_rank","player_id"]).head(15)
+    women=players.sort_values(["D_rank","player_id"]).head(15)
+    additional=women.loc[~women.player_id.isin(main.player_id)]
+    assert len(set(main.player_id)&set(women.player_id))==12
+    assert main.head(5).player_id.tolist()==women.head(5).player_id.tolist()
+    assert displayed.player_id.tolist()==main.player_id.tolist()+additional.player_id.tolist()
+    np.testing.assert_array_equal(displayed.beta_only,displayed.player_id.isin(set(main.player_id)-set(women.player_id)))
+    columns=["test_games_played","test_minutes","C_adapter_rank","D_rank","C_adapter_top15_share","D_top15_share"]
+    np.testing.assert_allclose(displayed[columns],players.set_index("player_id").loc[displayed.player_id,columns])
+    pair=pd.read_csv(evidence/required[2])
+    assert pair.component.tolist()==["Attacking","Defensive","Total"]
+    named=players.set_index("player_name")
+    reference=named.loc["Justine Vanhaevermaet"]
+    candidate=named.loc["Melissa Friedrich"]
+    for player,rank,minutes in [(reference,3,319),(candidate,5,222)]:
+        assert player.primary_position=="Right Center Back" and player.test_games_played==4
+        assert round(player.test_minutes)==minutes and player.D_rank==player.C_adapter_rank==rank
+    for model,label in [("D","W-1.59M"),("C_adapter","M-4.58M + Beta")]:
+        expected=[candidate[model+suffix]-reference[model+suffix] for suffix in ("_offensive_per90","_defensive_per90","_per90")]
+        np.testing.assert_allclose(pair[label],expected,rtol=0,atol=1e-12)
+    np.testing.assert_allclose(pair[["W-1.59M","M-4.58M + Beta"]],[[-.001,.010],[-.036,-.034],[-.037,-.024]],atol=.0005)
+    events=pd.read_csv(evidence/required[3])
+    assert events.action.tolist()==["Di Marino: foul","Linari: penalty shot","Linari: goal outcome","Linari: both actions"]
+    values=events[["W-1.59M","M-4.58M + Beta","difference"]].to_numpy()
+    np.testing.assert_allclose(values[:,2],values[:,1]-values[:,0],rtol=0,atol=1e-12)
+    np.testing.assert_allclose(values[3],values[1:3].sum(axis=0),rtol=0,atol=1e-12)
+    np.testing.assert_allclose(values,[[-.545,-.801,-.257],[.157,.173,.016],[.253,.104,-.149],[.410,.277,-.133]],atol=.0005)
+    locations=pd.read_csv(evidence/required[4])
+    assert locations.action.tolist()==events.action.tolist()[:3]
+    np.testing.assert_array_equal(locations[["game_id","action_id","period","time_seconds"]],
+                                  [[3912481,2243,2,2402],[3912518,1659,2,470],[3912518,1660,2,470]])
+    assert locations.event_id.tolist()==["126b9732-faef-4014-9a4f-34389575b42a",
+                                        "513b858f-ef35-4f27-b96e-eb0725dbfae5","513b858f-ef35-4f27-b96e-eb0725dbfae5"]
+    return {"v6_shortlist_players":18,"v6_shortlist_overlap":12,"v6_player_pair_components":3,"v6_event_rows":4}
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--full-hashes",action="store_true")
@@ -73,6 +124,7 @@ def main():
         np.testing.assert_allclose(replacement.rho_change,replacement.replacement_rho-replacement.baseline_rho,atol=1e-12)
         checks["replaced_action_types"]=22
         checks["eligible_players"]=len(players)
+        checks.update(verify_v6_comparisons())
     if (EVIDENCE/"borderline_stability.csv").exists():
         stability=pd.read_csv(EVIDENCE/"borderline_stability.csv")
         assert stability.seed.tolist()==[20261129,20261130,20261201,20261202,20261203]

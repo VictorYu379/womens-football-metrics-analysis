@@ -157,7 +157,18 @@ def order_case_matches(matches, match_metadata):
     return dated.sort_values(["player_name", "component", "match_date", "game_id"]).reset_index(drop=True)
 
 
-def shortlist_and_cases(players, summaries, weights):
+def select_shortlist_rows(players, top_k=15):
+    main = players.sort_values(["C_adapter_rank", "player_id"]).head(top_k).copy()
+    women = players.sort_values(["D_rank", "player_id"]).head(top_k)
+    additional = women.loc[~women.player_id.isin(main.player_id)].copy()
+    main["shortlist"] = f"M-4.58M + Beta top {top_k}"
+    additional["shortlist"] = f"W-1.59M top {top_k} only"
+    main["beta_only"] = ~main.player_id.isin(women.player_id)
+    additional["beta_only"] = False
+    return pd.concat([main, additional], ignore_index=True)
+
+
+def shortlist_analysis(players, summaries, weights):
     np.testing.assert_array_equal(players.player_id.to_numpy(), summaries["players"])
     sampled_minutes = weights @ summaries["minutes"]
     centrebacks = np.flatnonzero(players.position_bucket.to_numpy() == "Center Back")
@@ -173,61 +184,100 @@ def shortlist_and_cases(players, summaries, weights):
         actual[f"{model}_top15_share"] = np.sum(ranks <= 15, axis=0) / np.sum(np.isfinite(ranks), axis=0)
         actual[f"{model}_valid_draws"] = np.sum(np.isfinite(ranks), axis=0)
     save_frame(actual, "centreback_shortlist_all")
-    selected = actual.sort_values(["D_rank", "player_id"]).head(7)
+    selected = select_shortlist_rows(actual)
     save_frame(selected, "centreback_shortlist_display")
+    rows = [r"\multicolumn{7}{@{}l}{\textbf{Main shortlist: M-4.58M + Beta top 15}} \\",
+            r"\addlinespace[2pt]"]
+    escapes = {"&": r"\&", "%": r"\%", "_": r"\_", "#": r"\#"}
+    for index, record in enumerate(selected.to_dict("records")):
+        if index == 15:
+            rows.extend([r"\midrule",
+                         r"\multicolumn{7}{@{}l}{\textbf{Additional comparison players: W-1.59M top 15 only}} \\",
+                         r"\addlinespace[2pt]"])
+        name = "".join(escapes.get(character, character) for character in record["player_name"])
+        if record["beta_only"]:
+            name += r"\textsuperscript{*}"
+        row = [name, str(int(record["test_games_played"])), f"{record['test_minutes']:.0f}"]
+        for model in ("C_adapter", "D"):
+            row.extend([f"{record[model + '_rank']:.0f}", f"{100 * record[model + '_top15_share']:.0f}\\%"])
+        rows.append(" & ".join(row) + r" \\")
+    (TABLES / "shortlist_comparison.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return actual, selected
+
+
+def player_pair_comparison(players, reference_name="Justine Vanhaevermaet", candidate_name="Melissa Friedrich"):
+    reference = players.loc[players.player_name.eq(reference_name)]
+    candidate = players.loc[players.player_name.eq(candidate_name)]
+    if len(reference) != 1 or len(candidate) != 1:
+        raise ValueError("The player comparison requires one unique record for each named player")
+    reference, candidate = reference.iloc[0], candidate.iloc[0]
+    if reference.primary_position != candidate.primary_position:
+        raise ValueError("The player comparison requires the same primary position")
+    records = []
+    for label, suffix in [("Attacking", "_offensive_per90"), ("Defensive", "_defensive_per90"), ("Total", "_per90")]:
+        records.append({"component": label, **{MODEL_NAMES[model]: float(candidate[model + suffix] - reference[model + suffix])
+                                             for model in ("D", "C_adapter")}})
+    result = pd.DataFrame(records)
+    save_frame(result, "player_pair_comparison")
+    save_rows("player_pair_comparison", [[record["component"], *[f"${record[MODEL_NAMES[model]]:+.3f}$" for model in ("D", "C_adapter")]]
+                                         for record in records])
+    return result
+
+
+def select_event_matches(players, summaries):
+    np.testing.assert_array_equal(players.player_id.to_numpy(), summaries["players"])
+    records = []
+    for player in select_case_players(players).itertuples():
+        index = int(np.flatnonzero(summaries["players"] == player.player_id)[0])
+        minutes = summaries["minutes"][:, index]
+        delta = summaries["C_adapter_vaep"][:, index] - summaries["D_vaep"][:, index]
+        differences = np.divide(90 * delta, minutes, out=np.full_like(delta, np.nan), where=minutes > 0)
+        selected = int(np.nanargmax(np.abs(differences)))
+        records.append({"player_id": player.player_id, "player_name": player.player_name,
+                        "game_id": int(summaries["games"][selected])})
+    return pd.DataFrame(records)
+
+
+def event_comparison(players, summaries):
+    settings = [("Di Marino: foul", 3912481, 2243, 47116, "foul", "defensive", 2402, "126b9732-faef-4014-9a4f-34389575b42a"),
+                ("Linari: penalty shot", 3912518, 1659, 10208, "shot_penalty", "offensive", 470, "513b858f-ef35-4f27-b96e-eb0725dbfae5"),
+                ("Linari: goal outcome", 3912518, 1660, 10208, "goal", "offensive", 470, "513b858f-ef35-4f27-b96e-eb0725dbfae5")]
+    selected = select_event_matches(players, summaries)
+    expected = {(record[3], record[1]) for record in settings}
+    if set(selected[["player_id", "game_id"]].itertuples(index=False, name=None)) != expected:
+        raise ValueError("The selected players or matches no longer match the reported event examples")
+    games = selected.game_id.tolist()
+    columns = ["game_id", "action_id", "player_id", "type_name", "original_event_id", "period_id", "time_seconds"]
+    actions = pd.read_parquet(ROOT / "data/test/test_actions.parquet", columns=columns, filters=[("game_id", "in", games)])
+    values = pd.read_parquet(EVIDENCE / "action_values.parquet", filters=[("game_id", "in", games)])
+    actions = actions.set_index(["game_id", "action_id"])
+    values = values.set_index(["game_id", "action_id"])
+    if not actions.index.is_unique or not values.index.is_unique:
+        raise ValueError("Event comparisons require unique match/action keys")
+    records, locations = [], []
+    for label, game_id, action_id, player_id, kind, component, seconds, event_id in settings:
+        action = actions.loc[(game_id, action_id)]
+        valuation = values.loc[(game_id, action_id)]
+        if (action.player_id != player_id or valuation.player_id != player_id or action.type_name != kind
+                or valuation.type_name != kind or action.period_id != 2 or action.time_seconds != seconds
+                or action.original_event_id != event_id):
+            raise ValueError(f"Recorded event identity does not match {label}")
+        baseline = float(valuation[f"D_{component}_value"])
+        adapted = float(valuation[f"C_adapter_{component}_value"])
+        records.append({"action": label, "W-1.59M": baseline, "M-4.58M + Beta": adapted, "difference": adapted - baseline})
+        locations.append({"action": label, "game_id": game_id, "action_id": action_id, "event_id": event_id,
+                          "period": int(action.period_id), "time_seconds": float(action.time_seconds),
+                          "period_clock": f"{seconds // 60:02d}:{seconds % 60:02d}"})
+    records.append({"action": "Linari: both actions", **{key: sum(record[key] for record in records[1:])
+                                                       for key in ("W-1.59M", "M-4.58M + Beta", "difference")}})
+    result, locations = pd.DataFrame(records), pd.DataFrame(locations)
+    save_frame(result, "event_comparison")
+    save_frame(locations, "event_locations")
     rows = []
-    for record in selected.to_dict("records"):
-        row = [record["player_name"], int(record["test_games_played"]), f"{record['test_minutes']:.0f}"]
-        for model in ("D", "C_adapter"):
-            row.extend([f"{record[model + '_rank']:.0f} [{record[model + '_rank_lower']:.0f}, {record[model + '_rank_upper']:.0f}]",
-                        f"{100 * record[model + '_top15_share']:.0f}\\%"])
-        rows.append(row)
-    save_rows("shortlist", rows)
-    case_records, match_records = [], []
-    case_names = select_case_players(players).player_name.tolist()
-    for player_name in case_names:
-        index = int(np.flatnonzero(players.player_name.to_numpy() == player_name)[0])
-        player = players.iloc[index]
-        for component in ("offensive", "defensive", "vaep"):
-            delta = summaries[f"C_adapter_{component}"][:, index] - summaries[f"D_{component}"][:, index]
-            totals = weights @ delta
-            minutes = sampled_minutes[:, index]
-            values = np.divide(90 * totals, minutes, out=np.full_like(totals, np.nan), where=minutes > 0)
-            lower, upper = np.nanquantile(values, [.025, .975])
-            case_records.append({"player_name": player_name, "player_id": player.player_id, "component": component,
-                                 "matches": player.test_games_played, "minutes": player.test_minutes,
-                                 "difference": 90 * delta.sum() / summaries['minutes'][:, index].sum(),
-                                 "lower": lower, "upper": upper, "valid_draws": np.isfinite(values).sum()})
-            for match in np.flatnonzero(summaries["minutes"][:, index] > 0):
-                match_records.append({"player_name": player_name, "game_id": summaries["games"][match], "component": component,
-                                      "minutes": summaries["minutes"][match, index], "difference": delta[match],
-                                      "per90_difference": 90 * delta[match] / summaries["minutes"][match, index]})
-    cases, matches = pd.DataFrame(case_records), pd.DataFrame(match_records)
-    match_metadata = pd.read_pickle(ROOT / "data/prepared/women_matches_competition_events_method.pkl")
-    matches = order_case_matches(matches, match_metadata)
-    save_frame(cases, "case_summary")
-    save_frame(matches, "case_match_differences")
-    figure, axes = plt.subplots(1, 2, figsize=(7, 3.1))
-    total_differences = matches.loc[matches.component.eq("vaep"), "per90_difference"]
-    lower = min(0.0, total_differences.min())
-    upper = max(0.0, total_differences.max())
-    padding = max(0.02, (upper - lower) * .12)
-    for axis, player_name in zip(axes, case_names):
-        values = matches.query('player_name == @player_name and component == "vaep"').sort_values(["match_date", "game_id"])
-        indexes = np.arange(1, len(values) + 1)
-        axis.bar(indexes, values.per90_difference, color=np.where(values.per90_difference >= 0, "#2878A0", "#C45B48"), width=.65)
-        total = cases.query('player_name == @player_name and component == "vaep"').iloc[0]
-        axis.axhline(total.difference, linestyle="--", color="#333333", linewidth=1, label="All-match per-90 difference")
-        axis.axhline(0, color="#777777", linewidth=.6)
-        axis.set(title=f"{player_name}\n{total.matches} matches, {total.minutes:.0f} minutes", xlabel="Match date",
-                 xticks=indexes, xticklabels=values.match_date.dt.strftime("%d %b\n%Y"), ylim=(lower-padding, upper+padding))
-        axis.tick_params(axis="x", labelsize=7)
-        for label in axis.get_xticklabels():
-            label.set_rotation(30)
-            label.set_ha("right")
-        axis.grid(axis="y", alpha=.15)
-    axes[0].set_ylabel("Total value per 90: Beta minus W-1.59M")
-    axes[1].legend(frameon=False, loc="lower right", fontsize=7)
-    figure.tight_layout()
-    save_figure(figure, "case_matches")
-    return selected, cases
+    for index, record in enumerate(records):
+        if index == 3:
+            rows.append(r"\midrule")
+        rows.append(" & ".join([record["action"], f"${record['W-1.59M']:.3f}$",
+                                f"${record['M-4.58M + Beta']:.3f}$", f"${record['difference']:+.3f}$"]) + r" \\")
+    (TABLES / "event_comparison.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return result, locations
