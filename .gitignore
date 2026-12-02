@@ -9,7 +9,6 @@
 !/tests/
 !/data/
 !/experiments/
-!/paper/
 !/abstract/
 
 /abstract/**
@@ -44,9 +43,7 @@
 !/experiments/runs/**/
 !/experiments/runs/**/*.joblib
 
-/paper/*
-!/paper/Who_Gets_the_Credit_v5.pdf
-!/paper/Supplement_v5.pdf
+/paper/
 
 /scripts/*
 !/scripts/fetch_data.py
